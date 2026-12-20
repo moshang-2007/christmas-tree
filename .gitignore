@@ -1,0 +1,22 @@
+# 操作系统与编辑器
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.swp
+
+# 依赖与构建产物
+node_modules/
+dist/
+*.log
+
+# 本地临时文件
+.tmp/
+*.local.*
+
+# 个人素材：真实照片、音频请勿提交到公开仓库
+private-assets/
+test-assets/
+*.heic
+
