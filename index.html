@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#100b14">
-<meta name="description" content="一棵用 WebGL2 手写的粉樱色粒子圣诞树：85 万+ 粒子、星海模式、照片爱心、手势互动与单文件分享。">
+<meta name="description" content="一棵用 WebGL2 手写的粉樱色粒子圣诞树：93 万+ 粒子、十层收腰树体、星海模式、照片爱心、手势互动与单文件分享。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Merry Christmas · 粉樱星光圣诞树">
-<meta property="og:description" content="一棵用 WebGL2 手写的粉樱色粒子圣诞树：85 万+ 粒子、星海模式、照片爱心、手势互动与单文件分享。">
+<meta property="og:description" content="一棵用 WebGL2 手写的粉樱色粒子圣诞树：93 万+ 粒子、十层收腰树体、星海模式、照片爱心、手势互动与单文件分享。">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <title>Merry Christmas · 粉樱星光圣诞树</title>
 <style>
@@ -570,7 +570,7 @@ window.ready = false;
   `);
 
   // =========================================================================
-  // 2. MASTER 10-LAYER 3D PARTICLE SHADER (~385,000 Pinpoint Crystal Particles!)
+  // 2. MASTER 13-LAYER 3D PARTICLE SHADER (~932,000 Pinpoint Crystal Particles!)
   // Explicit 3D arched sweeping pine boughs & V-shaped needle fans (NO hazy leaf quads!)
   // =========================================================================
   const partProg = makeProg(`#version 300 es
@@ -618,7 +618,7 @@ window.ready = false;
       const float floorY = -2.65;
       const float baseY = -1.52;
       const float treeH = 4.66;
-      const float topY = baseY + treeH + 0.24; // +3.38
+      const float topY = baseY + treeH + 0.28; // +3.42
 
       // In reflection pass, skip floor sea (kind 3), bg stars (kind 4), & soft inner volumetric puffs (kind 11)
       if (uReflect < 0.0 && ((kind > 2.5 && kind < 4.5) || (kind > 10.5 && kind < 11.5))) {
@@ -640,73 +640,106 @@ window.ready = false;
       }
 
       // -------------------------------------------------------------------
-      // KIND 0: 215,000 SCULPTED 3D ARCHING CRYSTAL PINE BOUGHS & V-NEEDLE PARTICLES!
-      // Matches reference image: crisp layered curving bough arcs + luminous diamond spines
-      // + feathered needle sprays + deep dark contrast gaps between tiers!
+      // KIND 0: 全新聚树 —— 巨型星光蝶翼悬空扇动 -> 自上而下漏斗旋缩织树!
       // -------------------------------------------------------------------
       if (kind < 0.5) {
-        float u = aux;
-        float tBirth = 2.52 + (1.0 - pow(max(0.0, 1.0 - u), 1.0 / 1.85)) * 5.38;
-        float age = uTime - tBirth;
-        if (age <= 0.0) {
+        float u = aux; // 0 = 树底, 1 = 树顶
+        if (uTime < 2.15) {
           gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0;
           vAlpha = 0.0; vCol = vec3(0.0); vKind = 0.0; return;
         }
-        // Explosive radial crystallization bloom outward along each arched bough!
-        float bloom = max(0.0, springVal(age, 14.5, 0.56));
-        float settle = clamp(age / 0.68, 0.0, 1.0);
-        float inv = 1.0 - (1.0 - pow(1.0 - settle, 3.0));
-        pos.xz = rot2(pos.xz * (0.28 + 0.72 * bloom), uClock * 0.36 + inv * 2.2);
-        pos.y += inv * (-0.32 + sin(phase * 18.0) * 0.16);
 
-        float birthFlash = exp(-age * 4.5);
-        // Razor-crisp jewel-glitter sparkle across arched boughs!
-        float glint = (phase > 0.78) ? pow(0.5 + 0.5 * sin(uClock * 8.6 + phase * 190.0), 7.0) * 2.8 : 0.0;
-        col = mix(col, vec3(1.0, 0.97, 1.0), clamp(birthFlash * 0.82 + glint * 0.58 + waveGlow * 0.52, 0.0, 1.0));
-        float tw = 0.58 + 0.42 * sin(uClock * (3.6 + phase * 4.2) + phase * 92.0);
-        // Size-boosted additive calibration + extra top-tip crispness so top 2 tiers stay sculpted & sharp!
-        float apexTame = 1.0 - 0.28 * sstep(0.74, 0.98, u);
-        float skirtBoost = (0.092 + 0.132 * pow(1.0 - u, 1.35)) * apexTame;
-        col = pow(col, vec3(1.16)) * (skirtBoost + birthFlash * 0.36 + waveGlow * 0.28 + glint * 0.48);
-        alpha = sstep(0.0, 0.10, age) * tw;
-        sz *= (0.86 + 0.14 * (1.0 - u) + 0.36 * birthFlash + 0.20 * waveGlow + glint * 0.44);
+        // 计算该粒子在「巨型星光蝶翼」中的起点坐标（用 phase 和 aux 映射对称双翼）
+        float side = (phase > 0.5) ? 1.0 : -1.0;
+        float wingU = fract(phase * 17.3); // 径向 0..1
+        float wingAng = u * 3.14159265;    // 纵向展开角度
+        float wingCurve = 0.72 + 0.52 * sin(wingAng * 2.0 - 0.55) + 0.25 * cos(wingAng);
+        float wx = side * (0.28 + wingU * 4.95 * wingCurve);
+        float wy = 1.65 + cos(wingAng) * (1.25 + wingU * 2.65) + sin(wingAng * 2.0) * 0.65;
+        float wz = (fract(phase * 43.1) - 0.5) * (0.35 + wingU * 0.90) - abs(wx) * 0.14;
+
+        // 巨蝶缓慢优雅地扇动双翼
+        float flap = sin(uTime * 3.8 + wingU * 1.1) * 0.52;
+        float cF = cos(flap), sF = sin(flap);
+        vec3 wingPos = vec3(
+          wx * cF,
+          wy + abs(wx) * sF * 0.58,
+          wz - abs(wx) * sF * 0.42
+        );
+
+        // 关键：自上而下(1->0)错峰收拢成树，与原版从下往上完全相反！
+        float tStart = 3.25 + (1.0 - u) * 1.95;
+        float tDur = 2.15 + (1.0 - u) * 0.45;
+        float morph = clamp((uTime - tStart) / tDur, 0.0, 1.0);
+        // S型缓动 + 轻微弹性落位
+        float ease = morph * morph * (3.0 - 2.0 * morph);
+        float inv = 1.0 - ease;
+
+        // 树体最终位置（保持缓慢优雅自转）
+        vec3 treePos = pos;
+        treePos.xz = rot2(treePos.xz, uClock * 0.34);
+
+        // 在变形中段加入剧烈的漏斗状螺旋向心卷入轨迹
+        float vortex = sin(morph * 3.14159265);
+        vec3 mixedPos = mix(wingPos, treePos, ease);
+        float swirlAng = vortex * (2.6 + (1.0 - u) * 1.8) + inv * 0.25 * sin(uTime * 1.8);
+        mixedPos.xz = rot2(mixedPos.xz, swirlAng * (1.0 - 0.65 * ease));
+        mixedPos.xz *= (1.0 + vortex * 0.32);
+        mixedPos.y += vortex * (0.55 - wingU * 0.35);
+
+        pos = mixedPos;
+
+        float appear = sstep(2.15, 2.85, uTime);
+        float settleFlash = exp(-pow((morph - 0.92) * 11.0, 2.0));
+        float glint = (phase > 0.78) ? pow(0.5 + 0.5 * sin(uClock * 8.2 + phase * 190.0), 7.5) * 2.4 : 0.0;
+        // 在巨蝶阶段整体更偏粉金透亮，落位成树后回到精致珠宝色调
+        vec3 wingTint = mix(vec3(1.0, 0.56, 0.84), vec3(1.0, 0.92, 0.82), wingU);
+        col = mix(wingTint, col, ease);
+        col = mix(col, vec3(1.0, 0.97, 0.99), clamp(settleFlash * 0.78 + glint * 0.50 + waveGlow * 0.45, 0.0, 1.0));
+
+        float tw = 0.62 + 0.38 * sin(uClock * (3.6 + phase * 4.2) + phase * 92.0);
+        float apexTame = 1.0 - 0.26 * sstep(0.76, 0.98, u);
+        float skirtBoost = (0.10 + 0.13 * pow(1.0 - u, 1.32)) * apexTame;
+        col = pow(col, vec3(1.14)) * (skirtBoost + vortex * 0.22 + settleFlash * 0.42 + waveGlow * 0.28 + glint * 0.42);
+        alpha = appear * tw * (0.72 + 0.28 * ease);
+        sz *= (0.90 + 0.38 * vortex + 0.32 * settleFlash + 0.18 * waveGlow + glint * 0.38);
       }
 
       // -------------------------------------------------------------------
-      // KIND 1: 55,000 ULTRA-DENSE Quad-Braided Diamond-Gold & Platinum Spiral Garlands!
+      // KIND 1: 四股香槟金丝缎带 —— 随漩涡从树冠向下缠绕收束!
       // -------------------------------------------------------------------
       else if (kind < 1.5) {
         float u = aux;
         float strand = floor(phase * 4.0);
-        if (uTime < 2.48) {
+        if (uTime < 3.40) {
           gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0;
           vAlpha = 0.0; vCol = vec3(0.0); vKind = 1.0; return;
         }
-        float visible = sstep(u - 0.025, u + 0.015, weaveU);
+        // 从树顶(u=1)向下(u=0)织出缎带
+        float pDown = clamp((uTime - 3.40) / 4.25, 0.0, 1.0);
+        float downFront = 1.0 - (1.0 - pow(1.0 - pDown, 1.6));
+        float targetU = 1.0 - downFront;
+        float visible = sstep(targetU - 0.03, targetU + 0.04, u);
         if (visible <= 0.001) {
           gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0;
           vAlpha = 0.0; vCol = vec3(0.0); vKind = 1.0; return;
         }
-        float ang = uClock * 0.46 + (strand - 1.5) * 0.08 * sin(uClock * 0.8);
-        pos.xz = rot2(pos.xz, ang);
-        pos.y += sin(uClock * 2.8 + u * 20.0 + strand * 1.6) * 0.032;
+        float headDist = abs(u - targetU);
+        float headGlow = (uTime < 8.15) ? exp(-headDist * 18.0) * (1.0 - sstep(7.75, 8.15, uTime)) : 0.0;
 
-        float headDist = abs(u - weaveU);
-        float headGlow = (uTime < 8.35) ? exp(-headDist * 22.0) * (1.0 - sstep(7.95, 8.35, uTime)) : 0.0;
-        if (headGlow > 0.08 && uTime < 8.05) {
-          float spray = fract(phase * 37.0) * headGlow;
-          pos.xz *= (1.0 + spray * 0.20);
-          pos.y -= spray * 0.14;
-        }
-        float flowSpark = 0.65 + 0.75 * pow(0.5 + 0.5 * sin(u * 26.0 - uClock * 6.0 + strand * 1.6), 3.0);
-        col = mix(col, vec3(1.0, 0.99, 0.96), headGlow * 0.90);
-        col = pow(col, vec3(1.22)) * (0.18 * flowSpark + headGlow * 1.65 + waveGlow * 0.46);
-        alpha = visible * (0.76 + 0.24 * sin(uClock * 5.4 + phase * 62.0));
-        sz *= (0.96 + headGlow * 1.35 + waveGlow * 0.24);
+        float ang = uClock * 0.42 + (strand - 1.5) * 0.07 * sin(uClock * 0.75);
+        pos.xz = rot2(pos.xz * (1.0 + headGlow * 0.42), ang + headGlow * 1.4);
+        pos.y += sin(uClock * 2.6 + u * 18.0 + strand * 1.5) * 0.036;
+
+        float flowSpark = 0.68 + 0.72 * pow(0.5 + 0.5 * sin(u * 24.0 + uClock * 5.6 + strand * 1.6), 3.0);
+        col = mix(col, vec3(1.0, 0.98, 0.97), headGlow * 0.90);
+        col = pow(col, vec3(1.18)) * (0.19 * flowSpark + headGlow * 1.85 + waveGlow * 0.46);
+        alpha = visible * (0.78 + 0.22 * sin(uClock * 5.0 + phase * 62.0));
+        sz *= (0.98 + headGlow * 1.45 + waveGlow * 0.22);
       }
 
       // -------------------------------------------------------------------
-      // KIND 2: 480 DAZZLING SWAROVSKI MULTI-RAY DIAMOND STAR-BURST GLINTS!
+      // KIND 2: 280 DELICATE SWAROVSKI MULTI-RAY DIAMOND STAR-BURST GLINTS!
       // -------------------------------------------------------------------
       else if (kind < 2.5) {
         float u = aux;
@@ -732,7 +765,7 @@ window.ready = false;
       // -------------------------------------------------------------------
       else if (kind < 3.5) {
         float rDist = length(pos.xz);
-        // Awakens radially from center right when the 3 gilded star-rings converge @ t = 1.00s!
+        // Awakens radially from center as the starlight butterfly dives into the star-sea @ t = 1.00s!
         float wakeR = max(0.0, (uTime - 0.96) * 7.2);
         float wake = sstep(rDist - 0.65, rDist + 0.15, wakeR);
         float preDust = exp(-rDist * 0.55) * 0.08;
@@ -791,7 +824,7 @@ window.ready = false;
       }
 
       // -------------------------------------------------------------------
-      // KIND 5: Radiant 8-Point Diamond-Gold Crown Star + 3 Sleek Gilded Astrolabe Rings
+      // KIND 5: Unified Rose-Champagne & Moonlight-Pearl 8-Point Crown Star + 3 Star-Orbit Rings
       // -------------------------------------------------------------------
       else if (kind < 5.5) {
         float isCore = step(0.95, aux);
@@ -821,66 +854,77 @@ window.ready = false;
       }
 
       // -------------------------------------------------------------------
-      // KIND 6: 36,000 IMPERIAL GILDED ASTROLABE STAR-RINGS + JEWEL WAKES + CORE (0.0 -> 1.55s!)
-      // Rich multi-band luxury rings, compass jewel nodes, trailing stardust wakes & blazing singularity!
+      // KIND 6: 星光蝴蝶破茧开场 (0.0 -> 1.62s)
+      // 16,000 发光粉金光茧裂开化作星屑；20,000 星光蝴蝶破茧展翅，俯冲化入地面星海
       // -------------------------------------------------------------------
       else if (kind < 6.5) {
         if (uTime > 1.62) {
           gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0;
           vAlpha = 0.0; vCol = vec3(0.0); vKind = 6.0; return;
         }
-        float p = clamp(uTime / 1.00, 0.0, 1.0);
-        float shrink = 1.0 - pow(p, 2.05);
-        vec3 centerP = vec3(0.0, mix(0.22, floorY + 0.18, pow(p, 1.6)), 0.0);
-        float hotCore = exp(-abs(uTime - 1.0) * 8.5);
-        float fadeIn = sstep(0.0, 0.10, uTime);
-        float fadeOut = 1.0 - sstep(1.02, 1.58, uTime);
+        vec3 cocoonPos = vec3(0.0, 0.38, 0.0);
+        float crackP = sstep(0.76, 1.06, uTime);
+        float hotCore = exp(-abs(uTime - 0.95) * 9.0);
+        float fadeIn = sstep(0.0, 0.14, uTime);
 
-        if (aux >= 0.92) {
-          // Blazing swirling golden-diamond energy singularity gathering right at the convergence core!
-          float subR = (uTime <= 1.0)
-            ? (0.28 + (1.0 - p) * 1.15 + sin(uTime * 9.0 + phase * 18.0) * 0.08)
-            : (0.20 + (uTime - 1.0) * 16.5);
-          vec3 rp = aPos * subR;
-          rp.xz = rot2(rp.xz, uTime * (5.2 + p * 8.0) + phase * 6.28);
-          rp.xy = rot2(rp.xy, uTime * 3.1);
-          pos = centerP + rp;
-          col = mix(col, vec3(1.0, 0.98, 0.92), hotCore * 0.85);
-          col = pow(col, vec3(1.16)) * (1.85 + hotCore * 3.4);
-          alpha = fadeIn * fadeOut * (0.78 + 0.25 * sin(uTime * 14.0 + phase * 70.0));
-          sz *= (1.18 + hotCore * 0.95);
+        if (aux < 0.44) {
+          // 0.0 -> 1.05s 发光粉金光茧（脉动蓄能 -> 裂开化作星屑）
+          float pulse = 1.0 + 0.06 * sin(uTime * 14.0 + aPos.y * 5.0) * sstep(0.3, 0.85, uTime);
+          vec3 pCoc = aPos * pulse;
+          pCoc.xz = rot2(pCoc.xz, uTime * 1.15);
+          // 0.76s 起从中央裂开并向四周飘散
+          float side = sign(pCoc.x + 0.0001);
+          pCoc.x += side * crackP * (1.25 + fract(phase * 13.7) * 1.6);
+          pCoc.y += (fract(phase * 7.3) - 0.45) * crackP * 1.8;
+          pCoc.z += (fract(phase * 23.1) - 0.5) * crackP * 1.6;
+          pos = cocoonPos + pCoc;
+
+          float fadeOut = 1.0 - sstep(0.95, 1.48, uTime);
+          float vein = pow(0.5 + 0.5 * sin(aPos.y * 8.0 - uTime * 7.0 + phase * 6.28), 3.0);
+          col = mix(col, vec3(1.0, 0.97, 0.95), hotCore * 0.72 + vein * 0.35);
+          col = pow(col, vec3(1.16)) * (1.35 + vein * 0.85 + hotCore * 2.1);
+          alpha = fadeIn * fadeOut * (0.72 + 0.28 * sin(uTime * 11.0 + phase * 48.0));
+          sz *= (1.10 + hotCore * 0.65 - crackP * 0.25);
         } else {
-          float ringNorm = aux / 0.92;
-          float ringIdx = floor(ringNorm * 3.0); // 0, 1, 2
-          float subFrac = fract(ringNorm * 3.0);
-          float isNode = step(0.84, subFrac);
-          float isWake = step(0.62, subFrac) * (1.0 - isNode);
-          float wakeLag = isWake * fract(phase * 17.3) * 0.20;
-          float tEff = max(0.0, uTime - wakeLag);
-          float pEff = clamp(tEff / 1.00, 0.0, 1.0);
-          float shEff = 1.0 - pow(pEff, 2.05);
-
-          float radiusScale = (tEff <= 1.0)
-            ? (0.08 + shEff * (3.35 + ringIdx * 0.82))
-            : (0.08 + (tEff - 1.0) * 15.2 * (0.82 + ringIdx * 0.25));
-
-          float spinSpd = 2.4 + pEff * 6.8;
-          vec3 rp = aPos * radiusScale;
-          rp.xz = rot2(rp.xz, tEff * spinSpd * (ringIdx == 1.0 ? -1.0 : 1.0) + ringIdx * 1.05);
-          if (ringIdx < 0.5) {
-            rp.xy = rot2(rp.xy, 0.42 + tEff * 1.25);
-          } else if (ringIdx < 1.5) {
-            rp.yz = rot2(rp.yz, -0.58 - tEff * 1.45);
-          } else {
-            rp.xy = rot2(rp.xy, -0.75 + tEff * 1.65);
-            rp.yz = rot2(rp.yz, 0.35);
+          // 0.82 -> 1.62s 星光蝴蝶破茧展翅（俯冲化入地面星海冲击波）
+          float dt = uTime - 0.80;
+          if (dt <= 0.0) {
+            gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0;
+            vAlpha = 0.0; vCol = vec3(0.0); vKind = 6.0; return;
           }
-          pos = centerP + rp;
+          float flyP = clamp(dt / 0.82, 0.0, 1.0);
+          float unfold = sstep(0.0, 0.28, dt);
 
-          col = mix(col, vec3(1.0, 0.98, 0.92), hotCore * 0.82 + isNode * 0.45);
-          col = pow(col, vec3(1.18)) * (isWake > 0.5 ? 1.15 : (1.95 + isNode * 1.45)) * (1.0 + hotCore * 1.65);
-          alpha = fadeIn * fadeOut * (isWake > 0.5 ? 0.68 : 0.94) * (0.80 + 0.22 * sin(uTime * 13.0 + phase * 64.0));
-          sz *= (1.22 + hotCore * 0.78 + isNode * 0.88 - isWake * 0.22);
+          // 翅膀扇动（频率先快后舒展）
+          float side = sign(aPos.x + 0.0001);
+          float flapAng = sin(dt * 18.0) * 0.68 * (0.4 + 0.6 * unfold);
+          vec3 bp = aPos;
+          float wx = abs(bp.x) * (0.12 + 0.88 * unfold);
+          bp.x = side * wx * cos(flapAng);
+          bp.y = bp.y * (0.35 + 0.65 * unfold) + wx * sin(flapAng) * 0.55;
+          bp.z += (1.0 - unfold) * 0.12;
+
+          // 轻盈螺旋升起后俯冲到星海中心
+          float swoopAngle = flyP * 3.14159 * 1.15;
+          float scale = 0.45 + 1.05 * sstep(0.0, 0.35, dt);
+          bp *= scale;
+          bp.xz = rot2(bp.xz, -0.35 + flyP * 1.25);
+
+          vec3 flightPos = mix(
+            cocoonPos,
+            vec3(sin(swoopAngle) * 0.65, floorY + 0.42, cos(swoopAngle) * 0.35),
+            pow(flyP, 1.35)
+          );
+          flightPos.y += sin(flyP * 3.14159) * 1.15;
+          pos = flightPos + bp;
+
+          float bFadeIn = sstep(0.0, 0.12, dt);
+          float bFadeOut = 1.0 - sstep(0.55, 0.82, dt);
+          float edgeShimmer = 0.72 + 0.38 * sin(uTime * 19.0 + phase * 82.0);
+          col = mix(col, vec3(1.0, 0.96, 0.98), exp(-dt * 4.5) * 0.55);
+          col = pow(col, vec3(1.14)) * 2.15 * edgeShimmer;
+          alpha = bFadeIn * bFadeOut;
+          sz *= (1.18 + hotCore * 0.55 + (1.0 - flyP) * 0.28);
         }
       }
 
@@ -1109,7 +1153,7 @@ window.ready = false;
         sz *= (1.0 + uScatter * 0.22);
       }
 
-      // 进入星海时，体积雾团(11)、开场环(6)、冲击波(7)、烟花(8)柔和隐去，保持星海清澈通透
+      // 进入星海时，体积雾团(11)、开场光茧/蝴蝶(6)、冲击波(7)、烟花(8)柔和隐去，保持星海清澈通透
       if (uSeaMix > 0.001 && ((kind > 5.5 && kind < 8.5) || (kind > 10.5 && kind < 11.5))) {
         alpha *= (1.0 - sstep(0.0, 0.45, uSeaMix));
       }
@@ -1397,7 +1441,7 @@ window.ready = false;
   `);
 
   // =========================================================================
-  // Build ~353,000 ULTRA-DENSE Pinpoint Diamond-Glitter 3D Particles (Reference-Grade Density!)
+  // Build ~932,000 ULTRA-DENSE Pinpoint Diamond-Glitter 3D Particles (10-Tier S-Curve Couture Tree!)
   // =========================================================================
   const positions = [], colors = [], metas = [];
   function pushP(x, y, z, r, g, b, size, kind, aux) {
@@ -1409,40 +1453,36 @@ window.ready = false;
   const floorY = -2.65;
   const baseY = -1.52;
   const treeH = 4.66;
-  const maxR = 3.08; // Dramatic sweeping concave bell-skirt matching reference image!
-  const topY = baseY + treeH + 0.24; // +3.38
-  const tiers = 9;   // 9 BOLD, UNMISTAKABLE CASCADING CRYSTAL PINE BOUGH TIERS!
+  const maxR = 2.68; // 更修长优雅的教堂式高定轮廓
+  const topY = baseY + treeH + 0.28; // +3.42
+  const tiers = 10;  // 10 层错落有致的舒展水晶松枝
 
-  // Helper: exact concave reference-tree silhouette radius at normalized height u
+  // 优雅的微收腰S型轮廓（底部轻盈舒展，顶部挺拔尖俏）
   function treeProfileR(u) {
-    return Math.pow(Math.max(0.0, 1.0 - u * 0.96), 1.58) * maxR + 0.12;
+    const baseFlare = 1.0 + 0.14 * Math.exp(-u * 6.5);
+    return Math.pow(Math.max(0.0, 1.0 - u * 0.965), 1.42) * maxR * baseFlare + 0.10;
   }
 
   // =========================================================================
-  // Layer 1 (Kind 0): ~433,000 ULTRA-DENSE 9-TIER ARCHING CRYSTAL PINE BOUGHS & JEWEL V-NEEDLES!
-  // 2x density upgrade + rich colorful Swarovski jewel sparks woven into gold/diamond/lavender boughs!
-  // =========================================================================
+  // Layer 1 (Kind 0): 高定 10 层水晶枝叶 —— 月光珍珠白 + 玫瑰香槟金 + 樱粉石英 + 暮光浅紫
   for (let tIdx = 0; tIdx < tiers; tIdx++) {
-    const uTier = tIdx / (tiers - 0.55); // 0.0 at flared bottom skirt -> ~0.95 near crown
+    const uTier = tIdx / (tiers - 0.55);
     const tierMaxR = treeProfileR(uTier);
-    const branchCount = Math.max(8, Math.round(26 - uTier * 18));
-    // Allocate ultra-dense particle budget proportional to 2D surface area so the entire tree is lush & packed!
-    const tierWeight = Math.pow(1.0 - uTier * 0.78, 1.50);
-    const ptsPerBranch = Math.max(700, Math.round(4700 * tierWeight));
-    const tierY0 = baseY + uTier * treeH + 0.20 * (1.0 - uTier);
+    const branchCount = Math.max(9, Math.round(28 - uTier * 19));
+    const tierWeight = Math.pow(1.0 - uTier * 0.76, 1.45);
+    const ptsPerBranch = Math.max(720, Math.round(4500 * tierWeight));
+    const tierY0 = baseY + uTier * treeH + 0.18 * (1.0 - uTier);
 
     for (let bIdx = 0; bIdx < branchCount; bIdx++) {
-      // Staggered sweeping fronds around the trunk
-      const baseAng = (bIdx / branchCount) * Math.PI * 2 + tIdx * 0.618 * Math.PI + (rng() - 0.5) * 0.10;
-      const bLen = tierMaxR * (0.94 + rng() * 0.14);
-      const swirlSweep = 0.44 + rng() * 0.14; // Graceful sweeping arc curl!
+      const baseAng = (bIdx / branchCount) * Math.PI * 2 + tIdx * 0.618 * Math.PI + (rng() - 0.5) * 0.09;
+      const bLen = tierMaxR * (0.95 + rng() * 0.12);
+      const swirlSweep = 0.50 + rng() * 0.14; // 更柔和的蝶翼旋弧
 
       for (let k = 0; k < ptsPerBranch; k++) {
-        const s = Math.pow(rng(), 0.68); // Dense toward the sweeping illuminated outer bough arcs!
-        const rad = 0.06 + s * bLen;
+        const s = Math.pow(rng(), 0.66);
+        const rad = 0.05 + s * bLen;
         const ang = baseAng + s * swirlSweep;
-        // Catenary swooping pine bough: arches gently downward in middle, then flares gracefully outward/upward at the glowing tip!
-        const catenaryDrop = (-0.42 * Math.sin(s * Math.PI * 0.78) + 0.11 * Math.pow(s, 3.0)) * (1.0 - uTier * 0.52);
+        const catenaryDrop = (-0.40 * Math.sin(s * Math.PI * 0.80) + 0.13 * Math.pow(s, 2.8)) * (1.0 - uTier * 0.50);
         const bx = Math.cos(ang) * rad;
         const bz = Math.sin(ang) * rad;
         const by = tierY0 + catenaryDrop;
@@ -1450,69 +1490,58 @@ window.ready = false;
         const tx = Math.cos(ang), tz = Math.sin(ang);
         const sx = -tz, sz = tx;
 
-        const isSpine = k < ptsPerBranch * 0.42; // 42% blazing frosted diamond-white & silver-lavender arching bough ridge!
+        const isSpine = k < ptsPerBranch * 0.44;
         let px, py, pz, cr, cg, cb, szP;
 
         if (isSpine) {
-          // Luminous sweeping bough rim/crest (creates unmistakable bold layered bough arcs!)
-          const crestSpread = (0.030 + 0.072 * Math.sin(s * Math.PI)) * (1.0 - uTier * 0.45);
+          // 枝梢：月光珍珠白与香槟金丝勾边，层次极为清透
+          const crestSpread = (0.026 + 0.068 * Math.sin(s * Math.PI)) * (1.0 - uTier * 0.45);
           const jitter = (rng() - 0.5) * crestSpread;
           px = bx + sx * jitter;
           pz = bz + sz * jitter;
-          py = by + 0.045 + (rng() - 0.5) * 0.032;
+          py = by + 0.044 + (rng() - 0.5) * 0.028;
 
           const spRoll = rng();
-          if (s > 0.42 && spRoll < 0.50) {
-            const lav = rng() < 0.48;
-            cr = lav ? 0.90 : 1.00;
-            cg = lav ? 0.80 : 0.98;
-            cb = 1.00;
-          } else if (spRoll < 0.70) {
-            cr = 1.00; cg = 0.95; cb = 0.88; // Pearl-champagne spine highlight
-          } else if (spRoll < 0.82) {
-            cr = 1.00; cg = 0.78; cb = 0.26; // Molten gold crest accent
-          } else if (spRoll < 0.93) {
-            cr = 1.00; cg = 0.42; cb = 0.78; // Sakura rose-pink jewel highlight!
+          if (s > 0.48 && spRoll < 0.56) {
+            cr = 1.00; cg = 0.96; cb = 0.98; // 月光珍珠白
+          } else if (spRoll < 0.80) {
+            cr = 1.00; cg = 0.84; cb = 0.64; // 玫瑰香槟金
+          } else if (spRoll < 0.94) {
+            cr = 1.00; cg = 0.56; cb = 0.80; // 浅樱石英粉
           } else {
-            cr = 0.30; cg = 0.78; cb = 1.00; // Sapphire-cyan crystal spark
+            cr = 0.84; cg = 0.72; cb = 1.00; // 极淡暮光浅紫
           }
-          const tipBoost = 1.16 + 0.42 * Math.pow(s, 1.4);
+          const tipBoost = 1.18 + 0.38 * Math.pow(s, 1.35);
           cr *= tipBoost; cg *= tipBoost; cb *= tipBoost;
-          szP = 0.020 + rng() * 0.039 * (0.72 + 0.48 * s);
+          szP = 0.019 + rng() * 0.036 * (0.72 + 0.46 * s);
         } else {
-          // 58% lush feathered V-shaped crystal pine needles + prismatic pink/gold/sapphire jewel accents!
+          // 羽状水晶松针：樱粉石英与玫瑰金为主，冷暖过渡丝滑
           const sideSign = (k % 2 === 0) ? 1.0 : -1.0;
-          const needleLen = (0.11 + 0.32 * Math.sin(s * Math.PI * 0.90 + 0.14)) * (1.0 - uTier * 0.48);
-          const nFrac = Math.pow(rng(), 0.68);
-          const fwd = nFrac * needleLen * 0.56;
-          const lat = sideSign * nFrac * needleLen * 0.86;
-          const vDrop = -nFrac * needleLen * 0.34 + (rng() - 0.5) * 0.038;
+          const needleLen = (0.10 + 0.30 * Math.sin(s * Math.PI * 0.90 + 0.14)) * (1.0 - uTier * 0.48);
+          const nFrac = Math.pow(rng(), 0.70);
+          const fwd = nFrac * needleLen * 0.58;
+          const lat = sideSign * nFrac * needleLen * 0.84;
+          const vDrop = -nFrac * needleLen * 0.30 + (rng() - 0.5) * 0.034;
 
           px = bx + tx * fwd + sx * lat;
           pz = bz + tz * fwd + sz * lat;
           py = by + vDrop;
 
-          const shade = 0.60 + 0.40 * (1.0 - nFrac * 0.42);
+          const shade = 0.62 + 0.38 * (1.0 - nFrac * 0.40);
           const cRoll = rng();
-          if (nFrac > 0.74 && cRoll < 0.40) {
-            cr = 0.94; cg = 0.84; cb = 1.00; // Frosted diamond-lavender needle tips
-          } else if (cRoll < 0.40) {
-            cr = 1.00; cg = 0.72 + rng() * 0.16; cb = 0.18 + rng() * 0.16; // Warm molten gold core
-          } else if (cRoll < 0.60) {
-            cr = 1.00; cg = 0.94; cb = 0.82; // Champagne diamond ivory
-          } else if (cRoll < 0.76) {
-            cr = 1.00; cg = 0.38 + rng() * 0.18; cb = 0.74 + rng() * 0.14; // Lush Sakura & Rose-Pink crystals!
-          } else if (cRoll < 0.84) {
-            cr = 0.84; cg = 0.46; cb = 1.00; // Amethyst-orchid violet jewel
-          } else if (cRoll < 0.92) {
-            cr = 0.24; cg = 0.72; cb = 1.00; // Sapphire ice-blue crystal
-          } else if (cRoll < 0.97) {
-            cr = 0.24; cg = 0.96; cb = 0.78; // Emerald-aqua mint crystal
+          if (nFrac > 0.76 && cRoll < 0.42) {
+            cr = 1.00; cg = 0.93; cb = 0.97; // 霜雪珍珠尖
+          } else if (cRoll < 0.42) {
+            cr = 1.00; cg = 0.76 + rng() * 0.10; cb = 0.52 + rng() * 0.14; // 玫瑰香槟
+          } else if (cRoll < 0.74) {
+            cr = 1.00; cg = 0.46 + rng() * 0.16; cb = 0.76 + rng() * 0.12; // 柔雾樱粉
+          } else if (cRoll < 0.88) {
+            cr = 1.00; cg = 0.88; cb = 0.86; // 暖玉白
           } else {
-            cr = 1.00; cg = 0.48; cb = 0.28; // Ruby-coral warm fire facet
+            cr = 0.82; cg = 0.64; cb = 1.00; // 浅薰衣草紫
           }
           cr *= shade; cg *= shade; cb *= shade;
-          szP = 0.015 + rng() * 0.030;
+          szP = 0.015 + rng() * 0.028;
         }
         const uNorm = clamp((py - baseY) / treeH, 0.005, 0.995);
         pushP(px, py, pz, cr, cg, cb, szP, 0.0, uNorm);
@@ -1520,83 +1549,68 @@ window.ready = false;
     }
   }
 
-  // Layer 1B (Kind 0 Interior Filler — Plan A): 110,000 Lush Mid-Interior Sub-Branch & Jewel Volume Particles!
-  // Fills the 14%..74% interior volume between the 9 main outer tiers so the tree reads solid & velvety, NEVER hollow!
-  for (let i = 0; i < 110000; i++) {
-    // Area-balanced vertical distribution (denser in the wide lower-to-mid 70% where hollowness was most visible!)
-    const u = Math.pow(rng(), 1.48) * 0.88 + 0.02;
+  // Layer 1B: 108,000 丝绒粉金内芯，营造温润通透的珠宝层次
+  for (let i = 0; i < 108000; i++) {
+    const u = Math.pow(rng(), 1.45) * 0.88 + 0.02;
     const maxAtU = treeProfileR(u);
-    // Pack organically into the inner/mid 3D core volume (14%..76% radius), clustered into staggered inner bough whorls
-    const rFrac = 0.14 + 0.62 * Math.sqrt(rng());
+    const rFrac = 0.14 + 0.60 * Math.sqrt(rng());
     const rad = maxAtU * rFrac;
     const whorlArm = (i % 7);
-    const theta = (whorlArm / 7) * Math.PI * 2 + u * 9.5 + (rng() - 0.5) * 0.78;
-    const droop = -0.18 * rFrac * (1.0 - u * 0.5);
+    const theta = (whorlArm / 7) * Math.PI * 2 + u * 9.5 + (rng() - 0.5) * 0.72;
+    const droop = -0.16 * rFrac * (1.0 - u * 0.5);
     const px = Math.cos(theta) * rad;
     const pz = Math.sin(theta) * rad;
-    const py = baseY + u * treeH + droop + (rng() - 0.5) * 0.18;
+    const py = baseY + u * treeH + droop + (rng() - 0.5) * 0.16;
 
-    // Deeper, richer warm interior jewel palette (creates stunning 3D foreground-to-interior depth!)
-    const depthShade = 0.52 + 0.32 * rFrac; // Subtle depth shading so outer white-lavender boughs pop crisply in front!
+    const depthShade = 0.50 + 0.30 * rFrac;
     const cp = rng();
     let cr, cg, cb;
-    if (cp < 0.52) { cr = 1.00; cg = 0.40 + rng() * 0.18; cb = 0.75 + rng() * 0.14; }
-    else if (cp < 0.76) { cr = 1.00; cg = 0.26 + rng() * 0.14; cb = 0.64 + rng() * 0.12; }
-    else if (cp < 0.90) { cr = 1.00; cg = 0.88; cb = 0.94; }
-    else if (cp < 0.96) { cr = 1.00; cg = 0.76; cb = 0.64; }
-    else { cr = 0.88; cg = 0.52; cb = 1.00; }
-    pushP(px, py, pz, cr * depthShade, cg * depthShade, cb * depthShade, 0.017 + rng() * 0.029, 0.0, clamp(u, 0.01, 0.96));
+    if (cp < 0.48) { cr = 1.00; cg = 0.42 + rng() * 0.14; cb = 0.72 + rng() * 0.12; }
+    else if (cp < 0.78) { cr = 1.00; cg = 0.72 + rng() * 0.10; cb = 0.56 + rng() * 0.12; }
+    else if (cp < 0.92) { cr = 0.88; cg = 0.58; cb = 0.98; }
+    else { cr = 1.00; cg = 0.92; cb = 0.95; }
+    pushP(px, py, pz, cr * depthShade, cg * depthShade, cb * depthShade, 0.017 + rng() * 0.028, 0.0, clamp(u, 0.01, 0.96));
   }
 
-  // Layer 2 (Kind 1): 72,000 Ultra-Dense Scalloped Concave Crystal-Lavender, Gold & Prismatic Ribbons!
+  // Layer 2 (Kind 1): 四股高定香槟金丝与珍珠白缎带花环
   for (let strand = 0; strand < 4; strand++) {
     const offset = strand * (Math.PI * 0.5);
     const nPerStrand = 18000;
     for (let i = 0; i < nPerStrand; i++) {
       const u = i / nPerStrand;
-      const turns = 4.5;
+      const turns = 4.2;
       const theta = u * turns * Math.PI * 2 + offset;
       const tierWave = Math.sin(u * tiers * Math.PI * 2);
-      const scatter = Math.pow(rng(), 2.1) * 0.105 * (rng() < 0.5 ? -1 : 1);
-      const rad = (treeProfileR(u) * (1.03 + 0.05 * tierWave)) + scatter;
-      const y = baseY + u * treeH + tierWave * 0.045 + (rng() - 0.5) * 0.050;
+      const scatter = Math.pow(rng(), 2.2) * 0.085 * (rng() < 0.5 ? -1 : 1);
+      const rad = (treeProfileR(u) * (1.03 + 0.04 * tierWave)) + scatter;
+      const y = baseY + u * treeH + tierWave * 0.042 + (rng() - 0.5) * 0.042;
       const ph = (strand + rng() * 0.96) / 4.0;
       positions.push(Math.cos(theta) * rad, y, Math.sin(theta) * rad);
-      const jewelSpark = rng();
-      if (jewelSpark < 0.14) {
-        const j = Math.floor(rng() * 4);
-        if (j === 0) colors.push(0.32, 0.80, 1.0);       // Sapphire jewel spark
-        else if (j === 1) colors.push(1.0, 0.40, 0.76);  // Rose-magenta spark
-        else if (j === 2) colors.push(0.84, 0.48, 1.0);  // Amethyst spark
-        else colors.push(0.28, 0.96, 0.80);              // Aqua-emerald spark
-      } else if (strand === 0) colors.push(1.0, 0.98, 1.0);
-      else if (strand === 1) colors.push(0.86, 0.76, 1.0);
-      else if (strand === 2) colors.push(1.0, 0.78 + rng() * 0.16, 0.24);
-      else colors.push(0.76, 0.90, 1.0);
-      metas.push(0.018 + rng() * 0.034, ph, 1.0, u);
+      if (strand === 0) colors.push(1.00, 0.97, 0.98);      // 珍珠白
+      else if (strand === 1) colors.push(1.00, 0.82, 0.54); // 香槟金
+      else if (strand === 2) colors.push(1.00, 0.58, 0.82); // 樱石英
+      else colors.push(0.88, 0.76, 1.00);                   // 月光紫
+      metas.push(0.018 + rng() * 0.032, ph, 1.0, u);
     }
   }
 
-  // Layer 3 (Kind 2): 310 BIG, BLAZING Swarovski Diamond Starbursts — EXTRA PINK & SAKURA ROSE FLARES!
-  // ~40% rich pink/rose-sakura diamond starbursts + diamond white, molten gold, sapphire blue & amethyst!
-  for (let i = 0; i < 310; i++) {
-    const isHero = i < 64;
-    const tIdx = Math.floor(Math.pow(rng(), 1.42) * tiers);
+  // Layer 3 (Kind 2): 280 颗克制而通透的钻石星芒（统一玫瑰金/珍珠白/樱粉调性）
+  for (let i = 0; i < 280; i++) {
+    const isHero = i < 56;
+    const tIdx = Math.floor(Math.pow(rng(), 1.40) * tiers);
     const uTier = tIdx / (tiers - 0.55);
-    const u = clamp(uTier + (rng() - 0.5) * 0.042, 0.02, 0.94);
+    const u = clamp(uTier + (rng() - 0.5) * 0.04, 0.02, 0.94);
     const theta = rng() * Math.PI * 2;
-    const rad = treeProfileR(u) * (0.95 + rng() * 0.13);
-    const pal = i % 10;
+    const rad = treeProfileR(u) * (0.96 + rng() * 0.11);
+    const pal = i % 8;
     let r, g, b;
-    if (pal === 0 || pal === 3) { r = 1.00; g = 0.38; b = 0.76; }       // Vivid Rose-Pink Diamond Flare!
-    else if (pal === 5 || pal === 8) { r = 1.00; g = 0.58; b = 0.86; }  // Dreamy Sakura-Blush Pink Flare!
-    else if (pal === 1 || pal === 6) { r = 1.00; g = 0.99; b = 1.00; }  // Blazing Pure Diamond White
-    else if (pal === 2 || pal === 7) { r = 1.00; g = 0.82; b = 0.28; }  // Radiant Molten Gold
-    else if (pal === 4) { r = 0.30; g = 0.80; b = 1.00; }               // Electric Ice Sapphire Blue
-    else { r = 0.88; g = 0.64; b = 1.00; }                              // Luminous Amethyst Lavender
+    if (pal === 0 || pal === 4) { r = 1.00; g = 0.97; b = 0.99; }      // 纯白钻芒
+    else if (pal === 1 || pal === 5) { r = 1.00; g = 0.84; b = 0.60; } // 香槟钻芒
+    else if (pal === 2 || pal === 6) { r = 1.00; g = 0.52; b = 0.82; } // 樱粉钻芒
+    else { r = 0.88; g = 0.72; b = 1.00; }                             // 柔紫星芒
     const sz = isHero
-      ? (0.44 + Math.pow(rng(), 1.38) * 0.34)   // BIG blazing hero optical diamond starbursts!
-      : (0.17 + Math.pow(rng(), 1.75) * 0.25);  // Crisp bright jewel accent starbursts!
+      ? (0.40 + Math.pow(rng(), 1.42) * 0.30)
+      : (0.16 + Math.pow(rng(), 1.78) * 0.22);
     pushP(Math.cos(theta)*rad, baseY + u*treeH, Math.sin(theta)*rad, r, g, b, sz, 2.0, u);
   }
 
@@ -1669,112 +1683,95 @@ window.ready = false;
       cr, cg, cb, sz, 4.0, rng() * 0.55);
   }
 
-  // Layer 6 (Kind 5): Sculpted 8-Point Diamond Crown Star + Pearl Crystal Orb Halo + 2 Gold & 1 Ice-Blue Astrolabe Rings!
-  pushP(0, topY, 0, 1.0, 0.96, 0.98, 1.72, 5.0, 0.99);
-  pushP(0, topY, 0, 1.0, 0.62, 0.84, 0.98, 5.0, 0.99);
-  pushP(0, topY, 0, 1.0, 0.82, 0.76, 0.58, 5.0, 0.99);
+  // =========================================================================
+  // Layer 6 (Kind 5): 统一玫瑰香槟金与月光珍珠白的 8 芒主星与星轨环
+  pushP(0, topY, 0, 1.0, 0.97, 0.98, 1.75, 5.0, 0.99);
+  pushP(0, topY, 0, 1.0, 0.70, 0.86, 1.02, 5.0, 0.99);
+  pushP(0, topY, 0, 1.0, 0.86, 0.64, 0.62, 5.0, 0.99);
   for (let i = 0; i < 640; i++) {
     const a = (i / 640) * Math.PI * 2;
-    const rad = 0.32 + (rng() - 0.5) * 0.024;
-    const isIce = i % 6 === 0;
-    pushP(Math.cos(a)*rad, topY + Math.sin(a)*rad, (rng()-0.5)*0.04,
-      isIce ? 0.62 : 1.00, isIce ? 0.92 : 0.96, isIce ? 1.00 : 0.90,
-      0.025 + rng()*0.024, 5.0, 0.98);
+    const rad = 0.32 + (rng() - 0.5) * 0.022;
+    const isPearl = i % 5 === 0;
+    pushP(Math.cos(a)*rad, topY + Math.sin(a)*rad, (rng()-0.5)*0.036,
+      1.00, isPearl ? 0.97 : 0.84, isPearl ? 0.99 : 0.62,
+      0.024 + rng()*0.022, 5.0, 0.98);
   }
   for (let ring = 0; ring < 3; ring++) {
-    const rad = 0.48 + ring * 0.21;
+    const rad = 0.46 + ring * 0.20;
     const nPts = 720;
     for (let i = 0; i < nPts; i++) {
       const a = (i / nPts) * Math.PI * 2;
       const isJewel = (i % 60 === 0);
-      const cp = rng();
       let cr, cg, cb;
       if (ring === 1) {
-        // ONLY the middle ring is vivid Electric Ice-Blue!
-        if (isJewel) { cr = 0.78; cg = 0.97; cb = 1.00; }
-        else if (cp < 0.65) { cr = 0.22; cg = 0.84; cb = 1.00; }
-        else { cr = 0.42; cg = 0.92; cb = 1.00; }
+        // 中环改为清透樱粉月光环，与蝶翼呼应
+        cr = 1.00; cg = isJewel ? 0.96 : 0.64; cb = isJewel ? 0.99 : 0.86;
       } else {
-        // Inner & outer rings remain opulent Molten Champagne-Gold & Diamond White!
-        if (isJewel) { cr = 1.00; cg = 0.98; cb = 0.92; }
-        else if (cp < 0.32) { cr = 1.00; cg = 0.95; cb = 0.86; }
-        else { cr = 1.00; cg = 0.79; cb = 0.26; }
+        // 内外环为玫瑰香槟金与珍珠白
+        cr = 1.00; cg = isJewel ? 0.98 : 0.83; cb = isJewel ? 0.95 : 0.56;
       }
-      pushP(Math.cos(a)*rad, topY + (rng()-0.5)*0.026, Math.sin(a)*rad,
+      pushP(Math.cos(a)*rad, topY + (rng()-0.5)*0.024, Math.sin(a)*rad,
         cr, cg, cb,
-        isJewel ? (0.046 + rng()*0.026) : (0.025 + rng()*0.025), 5.0, (ring + 0.25) / 3.0);
+        isJewel ? (0.046 + rng()*0.024) : (0.024 + rng()*0.022), 5.0, (ring + 0.25) / 3.0);
     }
   }
 
-  // Layer 7 (Kind 6): 36,000 OPULENT IMPERIAL GILDED ASTROLABE STAR-RINGS + SLEEK JEWEL GEMS + WAKES + CORE!
-  for (let ring = 0; ring < 3; ring++) {
-    // 7,600 lush continuous multi-band golden-diamond & jewel filigree rails per ring!
-    for (let i = 0; i < 7600; i++) {
-      const a = (i / 7600) * Math.PI * 2 + (rng() - 0.5) * 0.003;
-      const subBand = i % 5;
-      const railOffset = (subBand === 0) ? 0.0 : (subBand === 1 ? 0.042 : (subBand === 2 ? -0.042 : (rng() - 0.5) * 0.058));
-      const rad = 1.0 + railOffset + (rng() - 0.5) * 0.014;
-      const yJit = (rng() - 0.5) * (subBand < 3 ? 0.018 : 0.048);
-      const cp = rng();
-      let cr, cg, cb;
-      if (cp < 0.46) { cr = 1.00; cg = 0.78; cb = 0.24; }       // Molten Imperial Gold
-      else if (cp < 0.74) { cr = 1.00; cg = 0.97; cb = 0.92; }  // Diamond Champagne White
-      else if (cp < 0.84) { cr = 0.88; cg = 0.66; cb = 1.00; }  // Amethyst Violet
-      else if (cp < 0.92) { cr = 0.34; cg = 0.84; cb = 1.00; }  // Ice Sapphire Glint
-      else { cr = 1.00; cg = 0.44; cb = 0.78; }                 // Rose-Magenta Jewel Glint
-      pushP(
-        Math.cos(a) * rad, yJit, Math.sin(a) * rad,
-        cr, cg, cb, 0.025 + rng() * 0.032,
-        6.0, ((ring + rng() * 0.58) / 3.0) * 0.92
-      );
-    }
-    // 2,600 sweeping luminous comet-dust wake particles streaming gracefully off each spinning ring!
-    for (let i = 0; i < 2600; i++) {
-      const a = rng() * Math.PI * 2;
-      const rad = 1.0 + (rng() - 0.42) * 0.18;
-      const yJit = (rng() - 0.5) * 0.13;
-      const cp = rng();
-      const cr = cp < 0.52 ? 1.0 : (cp < 0.78 ? 0.86 : 0.38);
-      const cg = cp < 0.52 ? 0.82 : (cp < 0.78 ? 0.70 : 0.84);
-      const cb = cp < 0.52 ? 0.28 : 1.0;
-      pushP(
-        Math.cos(a) * rad, yJit, Math.sin(a) * rad,
-        cr, cg, cb, 0.022 + rng() * 0.032,
-        6.0, ((ring + 0.64 + rng() * 0.18) / 3.0) * 0.92
-      );
-    }
-    // 600 razor-crisp diamond-cut jewel points (12 sleek sharp pinpoint gems per ring — NO cotton blobs!)
-    for (let n = 0; n < 12; n++) {
-      const a0 = (n / 12) * Math.PI * 2;
-      for (let j = 0; j < 50; j++) {
-        const isRadialSpike = (j % 2 === 0);
-        const s = (rng() - 0.5);
-        const a = a0 + (isRadialSpike ? s * 0.006 : s * 0.024);
-        const rad = 1.0 + (isRadialSpike ? s * 0.11 : s * 0.012);
-        const yJit = (rng() - 0.5) * 0.018;
-        const isJewel = (n % 2 === 1);
-        const cr = isJewel ? (ring === 0 ? 1.0 : (ring === 1 ? 0.36 : 0.88)) : 1.0;
-        const cg = isJewel ? (ring === 0 ? 0.46 : (ring === 1 ? 0.86 : 0.64)) : 0.98;
-        const cb = isJewel ? (ring === 0 ? 0.78 : 1.0) : 0.90;
-        pushP(
-          Math.cos(a) * rad, yJit, Math.sin(a) * rad,
-          cr, cg, cb, 0.020 + rng() * 0.032,
-          6.0, ((ring + 0.86 + rng() * 0.12) / 3.0) * 0.92
-        );
-      }
-    }
-  }
-  // 3,600 blazing swirling energy singularity core particles right at center (0.0 -> 1.0s)!
-  for (let i = 0; i < 3600; i++) {
-    const u = rng() * 2 - 1;
-    const th = rng() * Math.PI * 2;
-    const s = Math.sqrt(1 - u * u);
-    const rr = Math.pow(rng(), 0.75);
+  // Layer 7 (Kind 6): 36,000 星光蝴蝶破茧粒子（16,000 光茧 + 20,000 双翼蝴蝶）
+  // 7A: 16,000 发光粉金光茧（带螺旋能量脉络）
+  for (let i = 0; i < 16000; i++) {
+    const v = rng() * 2.0 - 1.0; // [-1, 1] 上下两端收尖的椭球茧身
+    const th = rng() * Math.PI * 2.0;
+    const shell = Math.pow(rng(), 0.28); // 粒子集中在茧壳表面，轮廓更通透
+    const rad = Math.sqrt(Math.max(0.0, 1.0 - v * v)) * (0.76 - 0.18 * v * v) * shell;
+    const isSilk = (i % 5 === 0);
+    const angle = isSilk ? (v * 9.5 + (i % 3) * 2.094) : th;
+    const px = Math.cos(angle) * rad;
+    const py = v * 1.18;
+    const pz = Math.sin(angle) * rad;
+
     const cp = rng();
-    const cr = cp < 0.55 ? 1.0 : (cp < 0.82 ? 1.0 : 0.84);
-    const cg = cp < 0.55 ? 0.84 : (cp < 0.82 ? 0.98 : 0.78);
-    const cb = cp < 0.55 ? 0.30 : (cp < 0.82 ? 0.92 : 1.0);
-    pushP(s * Math.cos(th) * rr, u * rr * 0.65, s * Math.sin(th) * rr, cr, cg, cb, 0.022 + rng() * 0.036, 6.0, 0.96);
+    let cr, cg, cb;
+    if (isSilk || cp < 0.34) { cr = 1.00; cg = 0.84; cb = 0.36; }      // 金丝蚕脉
+    else if (cp < 0.72) { cr = 1.00; cg = 0.48; cb = 0.80; }          // 樱粉光茧
+    else { cr = 1.00; cg = 0.90; cb = 0.96; }                         // 珍珠白高光
+    pushP(px, py, pz, cr, cg, cb, 0.022 + rng() * 0.032, 6.0, rng() * 0.43);
+  }
+  // 7B: 20,000 星光蝴蝶（经典蝴蝶极坐标曲线：r = e^cosθ - 2cos4θ + sin^5(θ/12)）
+  for (let i = 0; i < 20000; i++) {
+    const isBody = i < 1600;
+    let bx, by, bz, cr, cg, cb, szP;
+    if (isBody) {
+      // 纤细发光蝶身与触须
+      const t = rng();
+      if (i < 320) {
+        const side = i % 2 === 0 ? 1 : -1;
+        bx = side * (0.04 + t * 0.24);
+        by = 0.34 + t * 0.36;
+        bz = (rng() - 0.5) * 0.04;
+      } else {
+        bx = (rng() - 0.5) * 0.09 * Math.sin(t * Math.PI);
+        by = -0.34 + t * 0.68;
+        bz = (rng() - 0.5) * 0.08;
+      }
+      cr = 1.00; cg = 0.94; cb = 0.78;
+      szP = 0.024 + rng() * 0.026;
+    } else {
+      const th = rng() * Math.PI * 2.0;
+      const rEdge = Math.exp(Math.cos(th)) - 2.0 * Math.cos(4.0 * th) + Math.pow(Math.sin(th / 12.0), 5.0);
+      const fill = Math.pow(rng(), 0.46); // 边缘羽翼密集、内里轻盈通透
+      const s = 0.42 * rEdge * fill;
+      bx = Math.sin(th) * s;
+      by = Math.cos(th) * s;
+      bz = (rng() - 0.5) * 0.05;
+
+      const cp = rng();
+      if (fill > 0.84) { cr = 1.00; cg = 0.84; cb = 0.34; }           // 翅缘金边
+      else if (cp < 0.48) { cr = 1.00; cg = 0.44; cb = 0.78; }        // 樱粉主翼
+      else if (cp < 0.78) { cr = 0.90; cg = 0.62; cb = 1.00; }        // 薰衣草紫斑
+      else { cr = 1.00; cg = 0.95; cb = 0.98; }                       // 碎钻星点
+      szP = 0.022 + rng() * 0.030;
+    }
+    pushP(bx, by, bz, cr, cg, cb, szP, 6.0, 0.46 + rng() * 0.52);
   }
 
   // Layer 8 (Kind 7): 42,000 MASSIVE Shockwaves (14,000 @ 1.0s Ignition + 28,000 3-Stage Supernova @ 8.0s!)
@@ -2020,10 +2017,11 @@ window.ready = false;
 
   // =========================================================================
   // CINEMA CAMERA CHOREOGRAPHY:
-  //   0.0-1.0s: Crisp obsidian gilded star-ring convergence push-in
-  //   1.0-2.5s: Impact recoil -> swoop down to extreme low-angle above undulating star-sea!
-  //   2.5-8.0s: EXTREME LOW-ANGLE 270-DEG SPIRAL CHASE (wide FOV 62->50, fast-then-slow curve!)
-  //   8.0-13.0s: Instant explosive pullback on Sakura Tears Drop -> majestic orbit showing full tree + mirror reflection!
+  //   0.0-1.0s: Starlit butterfly eclosion close-up (cocoon cracks, wings unfold, dive toward star-sea)
+  //   1.0-2.5s: Impact recoil -> swoop low above undulating star-sea
+  //   2.5-8.0s: Pull back to reveal the giant starlight butterfly wings, then orbit with the
+  //             funnel vortex as the tree is woven top-down
+  //   8.0-13.0s: Supernova flash -> pullback into a majestic orbit showing full tree + mirror reflection!
   //   13.0-18.0s: Damped golden-ratio finale (tree + reflection right, gold serif title left)
   // =========================================================================
   function getCamera(t, clock, yawOffset, pitchOffset, seaMixVal) {
@@ -2032,12 +2030,12 @@ window.ready = false;
     if (t < 2.5) {
       if (t < 1.0) {
         const p = smootherstep(0.0, 1.0, t);
-        angle = lerp(-0.45, 0.0, p);
-        radius = lerp(10.6, 6.4, p);
-        camY = lerp(2.15, -0.55, p);
-        lookY = lerp(0.15, -2.35, p);
-        bank = lerp(-0.04, 0.0, p);
-        fov = lerp(45, 48, p);
+        angle = lerp(-0.55, 0.0, p);
+        radius = lerp(5.2, 6.4, p);
+        camY = lerp(0.55, -0.55, p);
+        lookY = lerp(0.38, -2.35, p * p);
+        bank = lerp(-0.03, 0.0, p);
+        fov = lerp(42, 48, p);
       } else {
         const p = smootherstep(0.0, 1.0, (t - 1.0) / 1.5);
         angle = lerp(0.0, 0.35, p);
@@ -2049,14 +2047,22 @@ window.ready = false;
       }
     } else if (t < 8.0) {
       const p = (t - 2.5) / 5.5;
-      const pFastSlow = 1.0 - Math.pow(1.0 - p, 1.85);
-      angle = 0.35 + pFastSlow * (Math.PI * 1.5);
-      radius = lerp(4.15, 4.95, Math.sin(p * Math.PI)) * (1.0 - p * 0.16);
-      const waveY = baseY + pFastSlow * treeH;
-      lookY = lerp(-1.25, waveY - 0.15, smoothstep(0.0, 0.18, p));
-      camY = lerp(-2.22, Math.min(2.05, waveY - 1.38), smoothstep(0.0, 0.92, pFastSlow));
-      bank = -0.072 * Math.sin(p * Math.PI);
-      fov = lerp(62, 50, pFastSlow);
+      const pe = smootherstep(0.0, 1.0, p);
+      // 先拉远平视巨型蝶翼扇翅，再随漏斗漩涡环绕落位到树前
+      angle = lerp(0.35, 5.062389, pe);
+      radius = lerp(11.6, 8.2, smoothstep(0.0, 0.85, p)) - 0.8 * Math.sin(p * Math.PI);
+      camY = lerp(2.15, 0.95, pe) + 0.85 * Math.sin(p * Math.PI);
+      lookY = lerp(1.55, 0.25, pe);
+      bank = -0.045 * Math.sin(p * Math.PI);
+      fov = lerp(52, 46, pe);
+      // 从上一段低机位平滑拉远到巨翼全景，避免 2.5s 处镜头硬切
+      const rWing = radius, yWing = camY, lWing = lookY, fWing = fov, bWing = bank;
+      const wWing = smootherstep(0.0, 1.0, clamp((t - 2.5) / 0.95, 0.0, 1.0));
+      radius = lerp(4.15, rWing, wWing);
+      camY = lerp(-2.22, yWing, wWing);
+      lookY = lerp(-1.25, lWing, wWing);
+      bank = lerp(-0.055, bWing, wWing);
+      fov = lerp(62, fWing, wWing);
     } else if (t < 13.0) {
       const p = (t - 8.0) / 5.0;
       const pull = 1.0 - Math.exp(-(t - 8.0) * 2.8);
@@ -2067,6 +2073,14 @@ window.ready = false;
       lookY = lerp(3.30, -0.35, 1.0 - Math.exp(-(t - 8.0) * 2.2));
       bank = 0.036 * Math.sin(p * Math.PI);
       fov = lerp(50, 44, pe) + Math.exp(-(t - 8.0) * 4.5) * 6.0;
+      // 从漏斗段终点平滑切入超新星拉远轨道，避免 8.0s 处镜头瞬移
+      const rBurst = radius, yBurst = camY, lBurst = lookY, fBurst = fov, bBurst = bank;
+      const wBurst = smootherstep(0.0, 1.0, clamp((t - 8.0) / 0.7, 0.0, 1.0));
+      radius = lerp(8.2, rBurst, wBurst);
+      camY = lerp(0.95, yBurst, wBurst);
+      lookY = lerp(0.25, lBurst, wBurst);
+      bank = lerp(0.0, bBurst, wBurst);
+      fov = lerp(46, fBurst, wBurst);
     } else {
       const dt = Math.min(t - 13.0, 5.0);
       const g = smootherstep(0.0, 1.65, dt);

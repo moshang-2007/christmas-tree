@@ -14,11 +14,11 @@
   <img alt="MIT License" src="https://img.shields.io/badge/license-MIT-f5c542">
 </p>
 
-<p><a href="https://moshang-2007.github.io/merry-christmas-tree/"><strong>🎄 在线体验</strong></a> · <a href="#english">English ↓</a></p>
+<p><a href="https://moshang-2007.github.io/christmas-tree/"><strong>🎄 在线体验</strong></a> · <a href="#english">English ↓</a></p>
 
 </div>
 
-> **开场约 18 秒**：星夜亮起，粒子长成一棵圣诞树，星环与烟火绽放，最后手写祝福逐行浮现。  
+> **开场约 18 秒**：光茧脉动裂开，星光蝴蝶破茧展翅、俯冲化入星海；随后粒子长成一棵圣诞树，星环与烟火绽放，最后手写祝福逐行浮现。  
 > 建议在桌面端或手机横屏体验，并自选一首喜欢的音乐。
 
 这不只是一棵静态的树：你可以拖动它、把它散成星尘、切进双旋臂星海；可以挂上自己的照片，让它们平时停在树上，散开时围成一颗发光的爱心；还可以打开摄像头，用手掌、拳头和食指控制它。
@@ -27,14 +27,24 @@
 
 ## 🎬 画面预览
 
+**星光蝴蝶破茧开场**
+
+<img src="docs/screenshots/butterfly-opening.webp" alt="星光蝴蝶破茧开场关键帧：光茧脉动蓄能、裂开、蝴蝶展翅、俯冲与星海冲击波" width="100%">
+
+**巨型星光蝶翼与漏斗聚树**
+
+<img src="docs/screenshots/wings-to-tree.webp" alt="巨型星光蝶翼悬空扇动、自上而下漏斗旋聚成树的关键帧" width="100%">
+
+**开场封面与星海模式**
+
 | 开场封面 | 星海模式 |
 | :---: | :---: |
 | <img src="docs/screenshots/cover.webp" alt="开场封面：Merry Christmas 与播放圣诞演出按钮" width="100%"> | <img src="docs/screenshots/star-sea.webp" alt="星海模式：双旋臂银河与旋转星尘" width="100%"> |
 
 ## ✨ 亮点
 
-- **85 万+ 粒子，13 类粒子层**：树体枝针、花环、星环、树干、落星、冲击波、烟火与星尘核心等共同组成一棵会呼吸的圣诞树。
-- **约 18 秒的电影感开场**：HDR 线性缓冲（设备支持时）、2400×1350 场景渲染、双重 Bloom 与横向镜头光晕，最后落到手写体祝福。
+- **93 万+ 粒子，十层 S 型收腰树体**：以月光珍珠白、玫瑰香槟金、樱粉石英与暮光浅紫为主调的水晶松枝，加上花环、星冠、树干、落星、冲击波、烟火与星尘核心等 13 类粒子层，共同组成一棵会呼吸的圣诞树。
+- **约 18 秒的电影感开场**：16,000 颗光茧粒子脉动裂开，20,000 颗星光蝴蝶破茧展翅、俯冲化入星海；随后整棵树先化作一只悬空扇动双翼的巨型星光蝴蝶，再自上而下漏斗旋聚成树，四股香槟金丝缎带从树冠向下同步缠绕；HDR 线性缓冲（设备支持时）、2400×1350 场景渲染、双重 Bloom 与横向镜头光晕，最后落到手写体祝福。
 - **可以玩的圣诞树**：拖动旋转与俯仰；单击让星尘散开/聚拢；一键切换双旋臂银河「星海」，可旋转、缩放。
 - **照片爱心**：照片挂在 3D 树上，散开时沿发光爱心轮廓排布；点击照片进入灯箱，每 3 秒自动轮播。
 - **手势控制**：基于 MediaPipe Hands，支持转掌旋转、张掌散开、握拳聚拢、捏合缩放星海、食指选择照片；摄像头预览可隐藏，识别不中断。
@@ -119,7 +129,7 @@ python -m http.server 4173
 
 仓库已经包含一个开箱即用的工作流 [`.github/workflows/pages.yml`](.github/workflows/pages.yml)，推送到 `main` 后会自动发布到 GitHub Pages：
 
-1. 在 GitHub 新建一个公开仓库（例如 `merry-christmas-tree`），把本目录的全部文件上传或推送上去；注意保留 `.github`、`.nojekyll` 等以点开头的文件/文件夹。
+1. 在 GitHub 新建一个公开仓库（例如 `christmas-tree`），把本目录的全部文件上传或推送上去；注意保留 `.github`、`.nojekyll` 等以点开头的文件/文件夹。
 2. 打开仓库 **Settings → Pages → Build and deployment**，把 **Source** 设为 **GitHub Actions**。
 3. 推送到 `main` 分支，或在 **Actions → Deploy static site to GitHub Pages → Run workflow** 手动运行一次。
 4. 部署完成后访问 `https://<你的用户名>.github.io/<仓库名>/`。
@@ -133,7 +143,7 @@ python -m http.server 4173
 ## 🗂️ 项目结构
 
 ```text
-merry-christmas-tree/
+christmas-tree/
 ├── index.html                    # 全部画面、样式与交互（单文件）
 ├── favicon.svg                   # 站点图标
 ├── package.json                  # 仅提供本地预览脚本，无依赖
@@ -167,7 +177,7 @@ merry-christmas-tree/
 
 **Merry Christmas · Pink Starlight Tree** is a single-file, hand-coded WebGL2 Christmas experience with no framework and no build step.
 
-- 850k+ particles across 13 particle layers, a cinematic intro, dual bloom and anamorphic flare.
+- 930k+ particles across 13 particle layers, a slim 10-tier S-curve tree in moonlight pearl, rose-champagne, sakura quartz and twilight lavender, and a cinematic intro that opens with a glowing cocoon cracking into a starlight butterfly, then a giant pair of starlight wings folding into the tree through a top-down vortex, dual bloom and anamorphic flare.
 - Drag to rotate, click to scatter or gather stardust, and switch into a two-arm spiral galaxy mode.
 - Add local photos that hang on the tree or gather into a glowing heart; open them in a lightbox.
 - Optional hand-gesture control through MediaPipe Hands: turn an open palm, spread with an open palm, gather with a fist, pinch to zoom the galaxy, and point at photos.

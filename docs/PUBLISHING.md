@@ -5,7 +5,7 @@
 ## 1. 创建仓库并上传文件
 
 1. 登录 GitHub，点击右上角 **+ → New repository**。
-2. 仓库名建议：`merry-christmas-tree`（也可以换成你喜欢的名字，后面把 URL 里的仓库名一起替换）。
+2. 仓库名建议：`christmas-tree`（也可以换成你喜欢的名字，后面把 URL 里的仓库名一起替换）。
 3. 可见性选择 **Public**（GitHub Pages 在免费账户下需要公开仓库）。
 4. 不要勾选 “Add a README file” 等初始化选项，保持空仓库。
 5. 上传本目录的**全部内容**，至少确认下面这些文件/文件夹都在仓库根目录：
@@ -21,12 +21,12 @@ docs/
 ### 用 Git 推送
 
 ```bash
-cd merry-christmas-tree
+cd christmas-tree
 git init
 git add .
 git commit -m "feat: initial release of Merry Christmas tree"
 git branch -M main
-git remote add origin https://github.com/<你的用户名>/merry-christmas-tree.git
+git remote add origin https://github.com/<你的用户名>/christmas-tree.git
 git push -u origin main
 ```
 
@@ -55,7 +55,7 @@ git push -u origin main
 https://<你的用户名>.github.io/<仓库名>/
 ```
 
-例如 `https://octocat.github.io/merry-christmas-tree/`。
+例如 `https://octocat.github.io/christmas-tree/`。
 
 ## 3. 不想用 Actions？
 
@@ -73,8 +73,8 @@ https://<你的用户名>.github.io/<仓库名>/
 
 点击仓库首页右侧的 ⚙️ **About**，填写：
 
-- **Description（中文）**：一棵用 WebGL2 手写的粉樱色粒子圣诞树：85 万+ 粒子、星海模式、照片爱心、手势互动与单文件分享。
-- **Description（English）**：A hand-coded WebGL2 pink particle Christmas tree with 850k+ particles, a spiral galaxy mode, a photo heart, hand-gesture control, and a self-contained share export.
+- **Description（中文）**：一棵用 WebGL2 手写的粉樱色粒子圣诞树：93 万+ 粒子、十层收腰树体、巨型蝶翼开场、星海模式、照片爱心、手势互动与单文件分享。
+- **Description（English）**：A hand-coded WebGL2 pink particle Christmas tree with 930k+ particles, a slim 10-tier couture silhouette, a giant starlight-wing opening, a spiral galaxy mode, a photo heart, hand-gesture control, and a self-contained share export.
 - **Website**：填入部署后的 Pages 地址。
 - **Topics**：
 
