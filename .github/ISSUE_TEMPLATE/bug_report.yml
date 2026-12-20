@@ -1,0 +1,83 @@
+name: 🐞 问题反馈
+description: 页面打不开、画面异常、按钮失效或部署失败时使用
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢你帮忙发现问题！提交前请先搜索已有 Issue。
+        **请不要上传真实个人照片、音频、密钥或其他隐私信息。**
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 发生了什么
+      description: 简单描述你看到的异常现象。
+      placeholder: 例如：点击「开启手势」后状态栏一直停留在正在启动……
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开页面，点击「播放圣诞演出」
+        2. 等待开场结束
+        3. 点击……
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果
+      placeholder: 你原本期望发生什么？
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: 浏览器与设备
+      placeholder: 例如：Chrome 142 / Windows 11 桌面端；Safari / iPhone 横屏
+    validations:
+      required: true
+
+  - type: dropdown
+    id: feature-area
+    attributes:
+      label: 相关功能
+      options:
+        - 开场动画 / 粒子圣诞树
+        - 旋转、星尘散开与聚拢
+        - 星海模式
+        - 照片挂树 / 爱心 / 灯箱
+        - 音乐播放 / 选择音乐
+        - 手势识别 / 摄像头
+        - 保存分享版
+        - GitHub Pages 部署
+        - 其他
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 控制台报错或补充信息
+      description: 可按 F12 打开开发者工具，在 Console 中复制报错；截图也可直接拖入（请先遮挡隐私）。
+      render: shell
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我已搜索过已有 Issue，没有找到相同问题
+          required: true
+        - label: 内容中不包含个人照片、音频、密钥或其他隐私信息
+          required: true
+

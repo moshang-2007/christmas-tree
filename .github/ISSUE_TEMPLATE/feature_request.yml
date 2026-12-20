@@ -1,0 +1,58 @@
+name: 💡 功能建议
+description: 对画面、交互、手势或分享功能的新想法
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        欢迎提出想法！这个项目是一个单文件、零构建的静态页面，建议尽量说明是否愿意保持这一约束。
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: 想解决什么问题
+      description: 你现在遇到了什么不方便，或者希望获得什么体验？
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望的效果
+      description: 描述你希望看到的交互、画面或行为。
+    validations:
+      required: true
+
+  - type: dropdown
+    id: scope
+    attributes:
+      label: 预计影响范围
+      options:
+        - 视觉 / 动画
+        - 照片 / 音乐 / 分享
+        - 手势交互
+        - 移动端适配
+        - 文档 / 部署配置
+        - 不确定
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: 补充说明
+      options:
+        - label: 我愿意接受为了保持单文件、零构建而做出的取舍
+          required: false
+        - label: 如果方案可行，我愿意提交 Pull Request
+          required: false
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: 参考、草图或其他补充
+      render: markdown
+    validations:
+      required: false
+
