@@ -73,8 +73,8 @@ https://<你的用户名>.github.io/<仓库名>/
 
 点击仓库首页右侧的 ⚙️ **About**，填写：
 
-- **Description（中文）**：一棵用 WebGL2 手写的粉樱色粒子圣诞树：93 万+ 粒子、十层收腰树体、巨型蝶翼开场、星海模式、照片爱心、手势互动与单文件分享。
-- **Description（English）**：A hand-coded WebGL2 pink particle Christmas tree with 930k+ particles, a slim 10-tier couture silhouette, a giant starlight-wing opening, a spiral galaxy mode, a photo heart, hand-gesture control, and a self-contained share export.
+- **Description（中文）**：一棵用 WebGL2 手写的粉樱色粒子圣诞树：93 万+ 粒子、十层收腰树体、星光蝴蝶长镜头开场、星海模式、照片爱心、手势互动与单文件分享。
+- **Description（English）**：A hand-coded WebGL2 pink particle Christmas tree with 930k+ particles, a slim 10-tier couture silhouette, a long-take starlight-butterfly opening, a spiral galaxy mode, a photo heart, hand-gesture control, and a self-contained share export.
 - **Website**：填入部署后的 Pages 地址。
 - **Topics**：
 
@@ -102,7 +102,7 @@ particles  mediapipe  hand-gesture  javascript  html  github-pages
 
 在电脑和手机各打开一次 Pages 地址：
 
-- [ ] 封面正常显示，点击「播放圣诞演出」后能看到圣诞树、粒子与约 18 秒后的手写祝福。
+- [ ] 封面正常显示，点击「播放圣诞演出」后能看到星光蝴蝶开场、圣诞树、粒子与约 21 秒演出末尾的手写祝福。
 - [ ] 拖动旋转正常；点击「散开星尘」「进入星海」切换正常，星海可以拖动、滚轮/上下拖动缩放。
 - [ ] 「添加照片」能添加本地图片；散开时照片沿爱心排列；点击照片能打开灯箱并自动轮播。
 - [ ] 「选择音乐」能选择本地音频并播放；「暂停/重播」行为正常。

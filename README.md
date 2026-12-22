@@ -18,7 +18,7 @@
 
 </div>
 
-> **开场约 18 秒**：光茧脉动裂开，星光蝴蝶破茧展翅、俯冲化入星海；随后粒子长成一棵圣诞树，星环与烟火绽放，最后手写祝福逐行浮现。  
+> **开场约 21 秒**：冷暖双星流画出 ∞ 汇聚成一只高定星光蝴蝶，试翼俯冲轻点星海，再沿十层树形螺旋飞升、织出整棵圣诞树；它在树顶落定加冕，超新星与烟火绽放，最后手写祝福逐行浮现。  
 > 建议在桌面端或手机横屏体验，并自选一首喜欢的音乐。
 
 这不只是一棵静态的树：你可以拖动它、把它散成星尘、切进双旋臂星海；可以挂上自己的照片，让它们平时停在树上，散开时围成一颗发光的爱心；还可以打开摄像头，用手掌、拳头和食指控制它。
@@ -27,13 +27,9 @@
 
 ## 🎬 画面预览
 
-**星光蝴蝶破茧开场**
+**星光蝴蝶长镜头开场**
 
-<img src="docs/screenshots/butterfly-opening.webp" alt="星光蝴蝶破茧开场关键帧：光茧脉动蓄能、裂开、蝴蝶展翅、俯冲与星海冲击波" width="100%">
-
-**巨型星光蝶翼与漏斗聚树**
-
-<img src="docs/screenshots/wings-to-tree.webp" alt="巨型星光蝶翼悬空扇动、自上而下漏斗旋聚成树的关键帧" width="100%">
+<img src="docs/screenshots/butterfly-opening.webp" alt="星光蝴蝶长镜头开场关键帧：双星流汇聚、蝴蝶成形、试翼俯冲、螺旋织树、树体成形与树顶加冕" width="100%">
 
 **开场封面与星海模式**
 
@@ -44,7 +40,8 @@
 ## ✨ 亮点
 
 - **93 万+ 粒子，十层 S 型收腰树体**：以月光珍珠白、玫瑰香槟金、樱粉石英与暮光浅紫为主调的水晶松枝，加上花环、星冠、树干、落星、冲击波、烟火与星尘核心等 13 类粒子层，共同组成一棵会呼吸的圣诞树。
-- **约 18 秒的电影感开场**：16,000 颗光茧粒子脉动裂开，20,000 颗星光蝴蝶破茧展翅、俯冲化入星海；随后整棵树先化作一只悬空扇动双翼的巨型星光蝴蝶，再自上而下漏斗旋聚成树，四股香槟金丝缎带从树冠向下同步缠绕；HDR 线性缓冲（设备支持时）、2400×1350 场景渲染、双重 Bloom 与横向镜头光晕，最后落到手写体祝福。
+- **约 21 秒的电影感开场**：左右冷暖双星流在画面中央画出 ∞ 汇聚成一只高定星光蝴蝶；3.1 秒起试翼、4.0 秒俯冲轻点星海，随后沿十层树形螺旋飞升，边飞边织出水晶松枝与四股香槟金丝缎带；10.8 秒在树顶落定加冕并触发超新星与烟火，最后落到逐行浮现的手写祝福。
+- **重制的星海模式**：在深靛蓝星云与三层漂浮星点之上，14% 核球与星棒、77% 旋臂、9% 深空星群组成一座倾斜的双主旋臂银河——核心是玫瑰金星棒与白金核球，旋臂由樱粉过渡到紫罗兰与电光蓝，并缀有亮星团、星轨环、流星雨与环游银河的星光蝴蝶。镜头抬高拉远，银心居中、整条旋臂完整入画。
 - **可以玩的圣诞树**：拖动旋转与俯仰；单击让星尘散开/聚拢；一键切换双旋臂银河「星海」，可旋转、缩放。
 - **照片爱心**：照片挂在 3D 树上，散开时沿发光爱心轮廓排布；点击照片进入灯箱，每 3 秒自动轮播。
 - **手势控制**：基于 MediaPipe Hands，支持转掌旋转、张掌散开、握拳聚拢、捏合缩放星海、食指选择照片；摄像头预览可隐藏，识别不中断。
@@ -59,7 +56,7 @@
 | 操作 | 效果 |
 | --- | --- |
 | 在画面空白处按住并拖动 | 旋转圣诞树；在「星海」中左右拖动旋转、上下拖动或滚轮缩放 |
-| 开场约 12 秒后单击画面 | 散开 / 聚拢星尘（也可以点「散开星尘」按钮） |
+| 开场约 15 秒后单击画面 | 散开 / 聚拢星尘（也可以点「散开星尘」按钮） |
 | 点击「进入星海」 | 切换到双旋臂银河，再点一次「回到圣诞树」 |
 | 点击「添加照片」 | 选择本地图片，照片会挂到树上；散开时聚成心形 |
 | 点击照片 | 灯箱放大并自动轮播；点遮罩或「收起照片」关闭 |
@@ -177,8 +174,8 @@ christmas-tree/
 
 **Merry Christmas · Pink Starlight Tree** is a single-file, hand-coded WebGL2 Christmas experience with no framework and no build step.
 
-- 930k+ particles across 13 particle layers, a slim 10-tier S-curve tree in moonlight pearl, rose-champagne, sakura quartz and twilight lavender, and a cinematic intro that opens with a glowing cocoon cracking into a starlight butterfly, then a giant pair of starlight wings folding into the tree through a top-down vortex, dual bloom and anamorphic flare.
-- Drag to rotate, click to scatter or gather stardust, and switch into a two-arm spiral galaxy mode.
+- 930k+ particles across 13 particle layers, a slim 10-tier S-curve tree in moonlight pearl, rose-champagne, sakura quartz and twilight lavender, and a ~21-second cinematic intro: warm and cool star streams trace an infinity symbol into a starlight butterfly, which tests its wings, dips to touch the star-sea, spirals up weaving the tree, lands on the crown as the supernova blooms, and finally gives way to handwritten wishes.
+- Drag to rotate, click to scatter or gather stardust, and switch into a reworked two-arm spiral galaxy mode with a tilted, fully framed disc, rose-gold bar and ice-blue outer arms.
 - Add local photos that hang on the tree or gather into a glowing heart; open them in a lightbox.
 - Optional hand-gesture control through MediaPipe Hands: turn an open palm, spread with an open palm, gather with a fist, pinch to zoom the galaxy, and point at photos.
 - Pick local background music and export a self-contained HTML file with your photos and music embedded.
